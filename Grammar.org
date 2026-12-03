@@ -1,0 +1,113 @@
+#+Author: Puscas Raul
+#+Title: JLOX Grammar
+
+* Table of contents :toc:
+- [[#expression-initial-grammar][Expression Initial grammar]]
+- [[#expression-improved-grammar-associativity-and-precedence][Expression Improved Grammar (Associativity and Precedence)]]
+  - [[#why-i-got-it-wrong-initially][Why I got it wrong initially]]
+  - [[#problems-still-existing][Problems still existing]]
+  - [[#final-version-of-the-grammar][Final version of the grammar]]
+
+* Expression Initial grammar
+expression     → literal
+               | unary
+               | binary
+               | grouping ;
+
+literal        → NUMBER | STRING | "true" | "false" | "nil" ;
+grouping       → "(" expression ")" ;
+unary          → ( "-" | "!" ) expression ;
+binary         → expression operator expression ;
+operator       → "==" | "!=" | "<" | "<=" | ">" | ">="
+               | "+"  | "-"  | "*" | "/" ;
+
+Due to the fact that this grammar has no precedence or associativity baked in,
+it's ambiguous.
+
+* Expression Improved Grammar (Associativity and Precedence)
+
+| Name       | Operators    | Associates |
+|------------+--------------+------------|
+| Equality   | ==, !=       | Left       |
+| Comparison | >=, <=, >, < | Left       |
+| Term       | -, +         | Left       |
+| Factor     | /, *         | Left       |
+| Unary      | !, -         | Right      |
+|------------+--------------+------------|
+
+Precedence and associativity table, from lowest to highest
+
+
+expression -> equality;
+equality -> equality ( "==" | "!=" ) comparison
+            | primary;
+comparison -> comparison (">=" | "<=" | ">" | "<") term |
+              primary;
+term -> term ("-" | "+") factor
+        | factor;
+factor -> factor ("/" | "*") unary |
+          unary;
+unary -> ("!" | "-") unary
+         | primary;
+primary -> NUMBER | STRING | "nil" | "true" | "false"
+           | "(" expression ")";
+
+** Why I got it wrong initially
+Long story short the first version was
+expression -> equality
+comparison -> expression (specific op) expression
+...
+
+Which would only generate and accept syntax of the form
+a == b >= c == 2
+
+*** 2nd Variant was
+factor -> (factor | unary) ("*" | "/") (factor | unary)
+Which could generate strings of the kind:
+!a * a * b which is not a valid string given that production, besides being ambiguous.
+The first part would be evaluated let's say, equivalent to (!a * a) * b
+The paranthesis would be unary * factor | unary, but a does not fit either.
+It can not be a unary since it does not have a "!" | "-", nor can it be a factor.
+
+And it still would not have the associativity to the left baked in.
+
+** Problems still existing
+The rules are all left-recursive.
+In order to eliminate left recursion [fn:0], we must change the productions
+in the following manner:
+
+factor -> unary factor'
+factor' -> ("/" | *) unary factor'
+           | ϵ
+
+This grammar could generate strings of the kind:
+( a / 2) / 2
+-(a / 2) / 2
+
+The book matches the factor to be
+factor -> unary ( ("/" | "*") unary )*
+
+And those two are equivalent. it is basically a unary factor' in which factor'
+can just be ϵ.
+
+[fn:0] Chapter 4.3.3 of the Dragon Book explains this quite nicely
+
+** Final version of the grammar
+
+expression -> equality;
+equality -> comparison equality';
+equality' -> ("==" "!=") comparison equality'
+             | ϵ;
+comparison -> term comparison';
+comparison' -> (">=" | "<=" | ">" | "<") term comparison'
+               | ϵ;
+term -> factor term';
+term' -> ("+" | "-") factor term'
+         | ϵ;
+factor -> unary factor';
+factor' -> ("/" | "*") unary factor'
+           | ϵ;
+unary -> ("!" | "-") unary
+         | primary;
+primary -> NUMBER | STRING | "true" | "false" | "nil"
+           | "(" expression ")";

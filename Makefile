@@ -1,8 +1,8 @@
 SRC := $(shell find src -maxdepth 10 -type f -name "*.java")
 OUT := out
-PACKAGE := com.craftinginterpreters.tool
-ENTRY_CLASS := GenerateAst
-ARGUMENTS := ./src/com/craftinginterpreters/lox
+PACKAGE := com.craftinginterpreters.lox
+ENTRY_CLASS := Lox
+ARGUMENTS :=
 
 .PHONY: build run clean
 

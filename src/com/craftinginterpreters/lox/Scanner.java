@@ -146,14 +146,6 @@ public class Scanner {
                 advance();
         }
 
-        /*
-         * This error here might be redundant
-         */
-        if (isAtEnd() == true) {
-            Lox.error(line, "Unexpected EOF");
-            return;
-        }
-
         Double value = Double.parseDouble(source.substring(start, current));
         addToken(TokenType.NUMBER, value);
     }

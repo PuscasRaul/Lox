@@ -8,14 +8,18 @@ import com.craftinginterpreters.lox.Expr.Literal;
 
 public class ExprRVPVisitor implements Visitor<String> {
 
+    String print(Expr expr) {
+        return expr.accept(this);
+    }
+
     public String visitUnaryExpr(Unary expr) {
-        return expr.accept(this) + expr.operator.lexeme;
+        return expr.accept(this) + " " + expr.operator.lexeme;
     }
 
     public String visitBinaryExpr(Binary expr) {
         return
-            expr.left.accept(this)
-            + expr.right.accept(this)
+            expr.left.accept(this) + " "
+            + expr.right.accept(this) + " "
             + expr.operator.lexeme;
     }
 
@@ -24,6 +28,7 @@ public class ExprRVPVisitor implements Visitor<String> {
     }
 
     public String visitLiteralExpr(Literal expr) {
-        return expr.value.toString();
+        if (expr.value == null) return "nil";
+        return expr.value.toString().split("\\.")[0];
     }
 }
