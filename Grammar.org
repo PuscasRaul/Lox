@@ -7,6 +7,8 @@
   - [[#why-i-got-it-wrong-initially][Why I got it wrong initially]]
   - [[#problems-still-existing][Problems still existing]]
   - [[#final-version-of-the-grammar][Final version of the grammar]]
+- [[#adding-statements][Adding statements]]
+- [[#expanding-to-state][Expanding to state]]
 
 * Expression Initial grammar
 expression     → literal
@@ -109,5 +111,32 @@ factor' -> ("/" | "*") unary factor'
            | ϵ;
 unary -> ("!" | "-") unary
          | primary;
-primary -> NUMBER | STRING | "true" | "false" | "nil"
-           | "(" expression ")";
+primary -> NUMBER
+           | STRING
+           | "true"
+           | "false"
+           | "nil"
+           | "(" expression ")"
+           | IDENTIFIER
+
+
+* Adding statements
+program -> statements EOF;
+statements -> statement statements
+              | ϵ; |
+statement -> exprStmt
+             | printStmt;
+exprStmt -> expression ";";
+printStmt -> "print" expression ";";
+
+* Expanding to state
+program -> declarations EOF
+declarations -> declaration declarations
+                | ϵ
+declaration -> varDecl
+               | statement
+varDecl -> "var" IDENTIFIER ("=" expression)? ";"
+statement -> exprStmt
+             | printStmt;
+exprStmt -> expression ";";
+printStmt -> "print" expression ";";

@@ -44,16 +44,22 @@ public class Lox {
     }
 
     private static void run(String source) {
+        try {
         Scanner scanner = new Scanner(source);
         List<Token> tokens = scanner.scanTokens();
 
         Parser parser = new Parser(tokens);
-        Expr expression = parser.parse();
-        if (hadError) return;
+        List<Stmt> statements = parser.parse();
 
-        ExprRVPVisitor printer = new ExprRVPVisitor();
-        System.out.println(printer.print(expression));
+        Interpreter interpreter = new Interpreter();
+        interpreter.interpret(statements);
+        } catch (Exception ex) {
+            hadError = true;
+        }
+    }
 
+    public static void runtimeError(RuntimeError error) {
+        error(error.token.line, error.getMessage());
     }
 
     public static void error(Token token, String message) {
