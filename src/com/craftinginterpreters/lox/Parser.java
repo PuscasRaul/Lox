@@ -18,10 +18,34 @@ public class Parser {
     public List<Stmt> parse() {
         List<Stmt> statements = new ArrayList<>();
         while (!isAtEnd()) {
-            statements.add(statement());
+            statements.add(declaration());
         }
 
         return statements;
+    }
+
+    private Stmt declaration() {
+        try {
+            if (match(VAR) == true)
+            return varDeclaration();
+
+            return statement();
+        } catch (ParseError err) {
+            synchronize();
+            return null;
+        }
+    }
+
+    private Stmt varDeclaration() {
+        Token name = consume(IDENTIFIER, "Expected variable name");
+
+        Expr initializer = null;
+        if (match(EQUAL)) {
+            initializer = expression();
+        }
+
+        consume(SEMICOLON, "Expected ';' after variable declaration");
+        return new Stmt.Var(name, initializer);
     }
 
     private Stmt statement() {
@@ -43,7 +67,12 @@ public class Parser {
     }
 
     private Expr expression() {
-        return equality();
+        return assignment();
+    }
+
+    private Expr assignment() {
+        if (consume(IDENTIFIER, "Assignment must have a "))
+        Expr right = equality();
     }
 
     private Expr equality() {
@@ -116,6 +145,9 @@ public class Parser {
             return new Expr.Grouping(expr);
         }
 
+        if (match(IDENTIFIER))
+            return new Expr.Variable(previous());
+
         throw error(peek(), "Expect expression.");
     }
 
@@ -149,7 +181,6 @@ public class Parser {
             return false;
 
         return peek().type == type;
-
     }
 
     private boolean isAtEnd() {

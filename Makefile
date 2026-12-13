@@ -2,7 +2,7 @@ SRC := $(shell find src -maxdepth 10 -type f -name "*.java")
 OUT := out
 PACKAGE := com.craftinginterpreters.lox
 ENTRY_CLASS := Lox
-ARGUMENTS :=
+ARGUMENTS := ./input.txt
 
 GENERATION_SCRIPT_PKG := com.craftinginterpreters.tool
 GENERATION_SCRIPT := GenerateAst

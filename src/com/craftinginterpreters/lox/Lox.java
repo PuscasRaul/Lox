@@ -25,7 +25,7 @@ public class Lox {
     public static void runFile(String filePath) throws IOException{
         byte[] bytes = Files.readAllBytes(Paths.get(filePath));
         run(new String(bytes, Charset.defaultCharset()));
-        if (hadError = true)
+        if (hadError == true)
             System.exit(65);
     }
 

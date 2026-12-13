@@ -5,6 +5,7 @@ import java.util.List;
 public class Interpreter implements Expr.Visitor<Object>,
                                     Stmt.Visitor<Void>
 {
+    private Environment env = new Environment();
 
     public void interpret(List<Stmt> statements) {
         try {
@@ -14,6 +15,21 @@ public class Interpreter implements Expr.Visitor<Object>,
         } catch (RuntimeError error) {
             Lox.runtimeError(error);
         }
+    }
+
+    @Override
+    public Object visitVariableExpr(Expr.Variable var) {
+        return env.get(var.name);
+    }
+
+    @Override
+    public Void visitVarStmt(Stmt.Var var) {
+        Object value = null;
+        if (var.expression != null) {
+            value = evaluate(var.expression);
+        }
+        env.define(var.name.lexeme, value);
+        return null;
     }
 
     @Override

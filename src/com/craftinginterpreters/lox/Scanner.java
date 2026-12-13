@@ -157,10 +157,6 @@ public class Scanner {
         return source.charAt(current + 1);
     }
 
-    /*
-     * This does not account for escaped strings
-     * TODO: Homework, try to add escaped sequences
-     */
     private void string() {
         while (peek() != '"' && isAtEnd() == false) {
             if (peek() == '\n')

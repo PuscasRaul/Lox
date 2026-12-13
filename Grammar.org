@@ -9,6 +9,8 @@
   - [[#final-version-of-the-grammar][Final version of the grammar]]
 - [[#adding-statements][Adding statements]]
 - [[#expanding-to-state][Expanding to state]]
+- [[#expanding-to-add-assignment][Expanding to add assignment]]
+  - [[#asignment-is-an-expression-not-a-statement][Asignment is an expression, not a statement]]
 
 * Expression Initial grammar
 expression     → literal
@@ -140,3 +142,41 @@ statement -> exprStmt
              | printStmt;
 exprStmt -> expression ";";
 printStmt -> "print" expression ";";
+
+* Expanding to add assignment
+
+** Asignment is an expression, not a statement
+Assignment is of the sort x = 5, which consists of an IDENTIFIER, OPERATOR,
+and some numerical/ string value or constant. This, by itself, represents
+an expression. Adding a ';' just makes it an expression statement.
+That's why it's not something separate from an expression, it just assigns
+some value and follows the expression grammar, even if it does not
+evaluate to something directly (i.g definition of a statement, from what I
+understand)
+[[https://stackoverflow.com/questions/46375122/is-variable-assignment-a-statement-or-expression][(StackOverflow discussion)]]
+
+It must be the lowest precedence, due to the fact that when we assign something
+we want it after we evaluate the right-hand side.
+
+a = 2
+b = a + 4
+
+p = fork()
+if (p) {
+
+}
+
+The expression Grammar get's modified as such:
+
+expression -> assignment;
+assignment -> IDENTIFIER "=" assignment'
+assignment' -> equality assignment'
+             | ϵ;
+
+I do not see the usecase for having an assignment as a expression. I just see
+that the syntax can become unnecessarily cluttered, and erronous
+Like doing
+
+while (a = 2) {
+        // infinite loop
+}
